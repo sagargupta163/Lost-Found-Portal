@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lost & Found Portal — Campus Item Registry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14213D;
+    --ink-2:#1c2c4d;
+    --ink-3:#233a63;
+    --paper:#FBF8F1;
+    --paper-shadow:#e7e0cf;
+    --cork:#B98255;
+    --cork-dark:#8C5E38;
+    --pin-red:#D64545;
+    --pin-red-dark:#a52f2f;
+    --found-green:#3F7D58;
+    --found-green-dark:#2c5b40;
+    --gold:#E3B23C;
+    --gold-dark:#b6871c;
+    --text:#1B2333;
+    --muted:#6b6558;
+    --radius:3px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--ink);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Bebas Neue',sans-serif;
+    letter-spacing:0.03em;
+    font-weight:400;
+    line-height:0.95;
+  }
+  .mono{ font-family:'JetBrains Mono',monospace; }
+  a{color:inherit;}
+  button{font-family:inherit;cursor:pointer;}
+  ::selection{ background:var(--gold); color:var(--ink); }
+
+  /* focus visibility */
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible{
+    outline:3px solid var(--gold);
+    outline-offset:2px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important; }
+  }
+
+  /* ---------- TOPBAR ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:50;
+    background:var(--ink);
+    border-bottom:3px solid var(--gold);
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 28px;
+  }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand-mark{
+    width:34px;height:34px; border-radius:50%;
+    background:var(--gold);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--ink); font-family:'Bebas Neue',sans-serif; font-size:16px;
+    box-shadow:inset 0 0 0 2px var(--ink);
+    flex-shrink:0;
+  }
+  .brand-text{ color:var(--paper); }
+  .brand-text .t1{ font-size:22px; letter-spacing:0.06em; }
+  .brand-text .t2{ font-size:10px; letter-spacing:0.25em; color:var(--gold); font-family:'JetBrains Mono',monospace; text-transform:uppercase; margin-top:-2px;}
+  .topnav{ display:flex; gap:22px; }
+  .topnav a{
+    text-decoration:none; color:var(--paper); opacity:0.8;
+    font-size:13px; letter-spacing:0.08em; text-transform:uppercase;
+    font-family:'JetBrains Mono',monospace;
+    border-bottom:2px solid transparent;
+    padding-bottom:3px;
+    transition:opacity .15s, border-color .15s;
+  }
+  .topnav a:hover{ opacity:1; border-color:var(--gold); }
+  @media (max-width:720px){ .topnav{ display:none; } }
+
+  /* ---------- HERO / CORKBOARD ---------- */
+  .hero{
+    position:relative;
+    background-color:var(--cork);
+    background-image:
+      radial-gradient(circle, rgba(0,0,0,0.16) 1px, transparent 1.6px),
+      radial-gradient(circle, rgba(255,255,255,0.10) 1px, transparent 1.6px),
+      linear-gradient(160deg, rgba(0,0,0,0.08), transparent 40%);
+    background-size:7px 7px, 5px 5px, 100% 100%;
+    background-position:0 0, 3px 3px, 0 0;
+    padding:64px 28px 90px;
+    border-bottom:8px solid var(--cork-dark);
+  }
+  .hero-inner{ max-width:1120px; margin:0 auto; }
+  .hero-eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    color:var(--ink);
+    background:var(--gold);
+    display:inline-block;
+    padding:4px 10px;
+    font-size:11px;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    transform:rotate(-1.5deg);
+    box-shadow:2px 2px 0 rgba(0,0,0,0.25);
+    margin-bottom:22px;
+  }
+  .hero h1{
+    color:var(--paper);
+    font-size:clamp(40px, 7vw, 84px);
+    text-shadow:3px 3px 0 rgba(0,0,0,0.2);
+    max-width:820px;
+    margin:0 0 18px;
+  }
+  .hero h1 span{ color:var(--gold); }
+  .hero p.lede{
+    color:var(--paper);
+    opacity:0.92;
+    font-size:17px;
+    max-width:520px;
+    margin:0 0 32px;
+    line-height:1.55;
+  }
+  .hero-ctas{ display:flex; gap:16px; flex-wrap:wrap; margin-bottom:56px; }
+  .btn{
+    border:none; border-radius:var(--radius);
+    padding:14px 24px;
+    font-family:'JetBrains Mono',monospace;
+    font-weight:700;
+    font-size:13px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    display:inline-flex; align-items:center; gap:9px;
+    box-shadow:3px 3px 0 rgba(0,0,0,0.35);
+    transition:transform .12s, box-shadow .12s;
+  }
+  .btn:hover{ transform:translate(-1px,-1px); box-shadow:4px 4px 0 rgba(0,0,0,0.35); }
+  .btn:active{ transform:translate(1px,1px); box-shadow:1px 1px 0 rgba(0,0,0,0.35); }
+  .btn-lost{ background:var(--pin-red); color:var(--paper); }
+  .btn-found{ background:var(--found-green); color:var(--paper); }
+  .btn-ghost{ background:var(--paper); color:var(--ink); }
+
+  /* pinned "how it works" cards */
+  .steps{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(200px,1fr));
+    gap:34px;
+    max-width:900px;
+  }
+  .step-card{
+    position:relative;
+    background:var(--paper);
+    border-radius:2px;
+    padding:22px 18px 18px;
+    box-shadow:0 10px 18px rgba(0,0,0,0.28);
+  }
+  .step-card:nth-child(1){ transform:rotate(-3deg); }
+  .step-card:nth-child(2){ transform:rotate(2deg); }
+  .step-card:nth-child(3){ transform:rotate(-1.5deg); }
+  .pin{
+    position:absolute; top:-9px; left:50%; transform:translateX(-50%);
+    width:15px; height:15px; border-radius:50%;
+    box-shadow:0 3px 5px rgba(0,0,0,0.45);
+  }
+  .step-card:nth-child(1) .pin{ background:radial-gradient(circle at 30% 30%, #ff7a7a, var(--pin-red-dark)); }
+  .step-card:nth-child(2) .pin{ background:radial-gradient(circle at 30% 30%, #ffe08a, var(--gold-dark)); }
+  .step-card:nth-child(3) .pin{ background:radial-gradient(circle at 30% 30%, #7fd9a0, var(--found-green-dark)); }
+  .step-num{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px; letter-spacing:0.15em; color:var(--muted); text-transform:uppercase;
+  }
+  .step-card h3{ font-size:26px; margin:4px 0 8px; color:var(--ink); }
+  .step-card p{ margin:0; font-size:13.5px; color:var(--muted); line-height:1.5; }
+
+  /* ---------- STATS STRIP ---------- */
+  .stats{
+    max-width:1120px; margin:-46px auto 0; padding:0 28px;
+    position:relative; z-index:5;
+  }
+  .stats-inner{
+    background:var(--paper);
+    border-radius:4px;
+    box-shadow:0 14px 30px rgba(0,0,0,0.35);
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+  }
+  .stat{
+    padding:22px 18px;
+    text-align:center;
+    border-right:1px dashed var(--paper-shadow);
+  }
+  .stat:last-child{ border-right:none; }
+  .stat .num{ font-family:'Bebas Neue',sans-serif; font-size:38px; color:var(--ink); }
+  .stat.lost .num{ color:var(--pin-red-dark); }
+  .stat.found .num{ color:var(--found-green-dark); }
+  .stat.resolved .num{ color:var(--gold-dark); }
+  .stat .lbl{ font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.14em; color:var(--muted); text-transform:uppercase; margin-top:2px; }
+  @media (max-width:640px){ .stats-inner{ grid-template-columns:repeat(2,1fr);} .stat{ border-bottom:1px dashed var(--paper-shadow);} }
+
+  /* ---------- SECTIONS ---------- */
+  section.panel{
+    max-width:1120px; margin:0 auto; padding:70px 28px;
+  }
+  .section-head{ margin-bottom:34px; }
+  .section-head .eyebrow{
+    font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.2em;
+    text-transform:uppercase; color:var(--gold); margin-bottom:8px;
+  }
+  .section-head h2{ color:var(--paper); font-size:clamp(30px,4vw,46px); margin:0; }
+  .section-head p{ color:#b9c2d6; max-width:560px; margin-top:10px; font-size:14.5px; line-height:1.6;}
+
+  /* ---------- REPORT FORM ---------- */
+  .report-card{
+    background:var(--paper);
+    border-radius:4px;
+    box-shadow:0 18px 36px rgba(0,0,0,0.4);
+    padding:34px;
+    position:relative;
+  }
+  .type-toggle{
+    display:inline-flex;
+    background:#eee6d4;
+    border-radius:30px;
+    padding:4px;
+    margin-bottom:26px;
+  }
+  .type-toggle button{
+    border:none; background:transparent;
+    padding:10px 22px; border-radius:26px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:12.5px; letter-spacing:0.1em; text-transform:uppercase; font-weight:700;
+    color:var(--muted);
+    transition:background .15s, color .15s;
+  }
+  .type-toggle button.active.lost{ background:var(--pin-red); color:var(--paper); }
+  .type-toggle button.active.found{ background:var(--found-green); color:var(--paper); }
+
+  .field-grid{ display:grid; grid-template-columns:1fr 1fr; gap:18px 22px; }
+  .field-grid .full{ grid-column:1 / -1; }
+  @media (max-width:640px){ .field-grid{ grid-template-columns:1fr; } }
+  label{
+    display:block; font-family:'JetBrains Mono',monospace; font-size:10.5px;
+    letter-spacing:0.12em; text-transform:uppercase; color:var(--muted); margin-bottom:6px;
+  }
+  input, select, textarea{
+    width:100%;
+    border:1.5px solid #ddd2b8;
+    background:#fffdf8;
+    border-radius:2px;
+    padding:11px 12px;
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    color:var(--text);
+  }
+  textarea{ resize:vertical; min-height:76px; }
+  .field-wrap{ margin-bottom:6px; }
+  .submit-row{ margin-top:24px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  .hint{ font-size:12px; color:var(--muted); font-family:'JetBrains Mono',monospace; }
+  .form-msg{
+    font-family:'JetBrains Mono',monospace; font-size:12.5px;
+    padding:9px 12px; border-radius:2px; margin-top:14px; display:none;
+  }
+  .form-msg.show{ display:inline-block; }
+  .form-msg.ok{ background:#e4f2e8; color:var(--found-green-dark); border:1px solid var(--found-green); }
+  .form-msg.err{ background:#fbe6e6; color:var(--pin-red-dark); border:1px solid var(--pin-red); }
+
+  /* ---------- BOARD ---------- */
+  .board-controls{
+    display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-bottom:30px;
+    background:var(--ink-2); padding:16px; border-radius:4px; border:1px solid var(--ink-3);
+  }
+  .board-controls input[type="text"]{
+    flex:1; min-width:200px;
+    background:var(--ink); border:1.5px solid var(--ink-3); color:var(--paper);
+  }
+  .board-controls input[type="text"]::placeholder{ color:#7f8bab; }
+  .board-controls select{
+    background:var(--ink); border:1.5px solid var(--ink-3); color:var(--paper); width:auto; min-width:150px;
+  }
+  .pill-group{ display:flex; gap:8px; }
+  .pill{
+    border:1.5px solid var(--ink-3); background:var(--ink);
+    color:#b9c2d6; padding:9px 16px; border-radius:20px;
+    font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:0.06em; text-transform:uppercase;
+  }
+  .pill.active{ background:var(--gold); color:var(--ink); border-color:var(--gold); font-weight:700; }
+
+  .board-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(270px, 1fr));
+    gap:30px 24px;
+  }
+  .item-card{
+    position:relative;
+    background:var(--paper);
+    border-radius:2px;
+    padding:26px 20px 20px;
+    box-shadow:0 10px 22px rgba(0,0,0,0.35);
+  }
+  .item-card:nth-child(3n+1){ transform:rotate(-1.2deg); }
+  .item-card:nth-child(3n+2){ transform:rotate(0.8deg); }
+  .item-card:nth-child(3n+3){ transform:rotate(-0.5deg); }
+  .item-card .pin{ background:radial-gradient(circle at 30% 30%, #ffe08a, var(--gold-dark)); }
+  .item-card.resolved{ opacity:0.55; }
+  .item-card .tape{
+    position:absolute; top:-10px; right:14px;
+    width:52px; height:20px;
+    background:rgba(255,255,255,0.55);
+    border:1px solid rgba(0,0,0,0.05);
+    transform:rotate(4deg);
+  }
+  .stamp{
+    display:inline-block;
+    font-family:'JetBrains Mono',monospace;
+    font-weight:700; font-size:12px; letter-spacing:0.16em;
+    padding:4px 10px;
+    border:2px solid currentColor;
+    border-radius:3px;
+    transform:rotate(-6deg);
+    mix-blend-mode:multiply;
+    margin-bottom:12px;
+  }
+  .stamp.lost{ color:var(--pin-red-dark); }
+  .stamp.found{ color:var(--found-green-dark); }
+  .item-card h3{ font-size:24px; margin:0 0 6px; color:var(--ink); line-height:1.05; }
+  .item-meta{
+    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted);
+    text-transform:uppercase; letter-spacing:0.06em; margin-bottom:10px;
+  }
+  .item-desc{ font-size:13.5px; color:#3c3626; line-height:1.55; margin-bottom:14px; }
+  .item-detail{ font-size:12.5px; color:var(--muted); margin-bottom:4px; }
+  .item-detail b{ color:var(--text); font-weight:600; }
+  .item-actions{ display:flex; gap:8px; margin-top:16px; flex-wrap:wrap; }
+  .mini-btn{
+    border:1.5px solid var(--ink); background:transparent; color:var(--ink);
+    padding:7px 12px; border-radius:20px;
+    font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase;
+  }
+  .mini-btn.resolve{ border-color:var(--found-green-dark); color:var(--found-green-dark); }
+  .mini-btn.remove{ border-color:var(--pin-red-dark); color:var(--pin-red-dark); }
+  .mini-btn:hover{ background:var(--ink); color:var(--paper); }
+  .mini-btn.resolve:hover{ background:var(--found-green-dark); color:var(--paper); }
+  .mini-btn.remove:hover{ background:var(--pin-red-dark); color:var(--paper); }
+  .resolved-tag{
+    font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--gold-dark); font-weight:700;
+  }
+
+  .empty-state{
+    grid-column:1/-1;
+    text-align:center;
+    padding:60px 20px;
+    color:#b9c2d6;
+    border:2px dashed var(--ink-3);
+    border-radius:6px;
+  }
+  .empty-state h3{ color:var(--paper); font-size:28px; margin-bottom:8px; }
+  .empty-state p{ font-size:13.5px; max-width:360px; margin:0 auto; }
+
+  .loading-note{
+    color:#b9c2d6; font-family:'JetBrains Mono',monospace; font-size:12.5px; text-align:center; padding:40px 0;
+  }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    border-top:3px solid var(--gold);
+    padding:26px 28px 34px;
+    text-align:center;
+  }
+  footer p{ color:#7f8bab; font-family:'JetBrains Mono',monospace; font-size:11.5px; letter-spacing:0.04em; margin:4px 0; }
+  footer .foot-brand{ color:var(--gold); }
+
+  .visually-hidden{
+    position:absolute; width:1px;height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">L&amp;F</div>
+    <div class="brand-text">
+      <div class="t1">Lost &amp; Found Portal</div>
+      <div class="t2">Campus Item Registry</div>
+    </div>
+  </div>
+  <nav class="topnav">
+    <a href="#report">Report an item</a>
+    <a href="#board">Browse board</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <span class="hero-eyebrow">Notice board — shared campus-wide</span>
+    <h1>Left something behind? <span>Found something?</span> Pin it here.</h1>
+    <p class="lede">A shared board where students report lost belongings and hand in found items, so things make their way back to the right person faster than a WhatsApp group chat ever could.</p>
+    <div class="hero-ctas">
+      <button class="btn btn-lost" data-scrollto="report" data-settype="lost">Report a lost item</button>
+      <button class="btn btn-found" data-scrollto="report" data-settype="found">Report a found item</button>
+      <button class="btn btn-ghost" data-scrollto="board">Browse the board</button>
+    </div>
+
+    <div class="steps">
+      <div class="step-card">
+        <div class="pin" aria-hidden="true"></div>
+        <div class="step-num">First</div>
+        <h3>Pin a notice</h3>
+        <p>Lost your ID card or found a water bottle in the canteen? Post it with where and when.</p>
+      </div>
+      <div class="step-card">
+        <div class="pin" aria-hidden="true"></div>
+        <div class="step-num">Then</div>
+        <h3>Scan the board</h3>
+        <p>Search or filter by category to check if anyone's already handed in your item.</p>
+      </div>
+      <div class="step-card">
+        <div class="pin" aria-hidden="true"></div>
+        <div class="step-num">Finally</div>
+        <h3>Reunite it</h3>
+        <p>Contact the poster directly, then mark the notice resolved once it's claimed.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="stats">
+  <div class="stats-inner">
+    <div class="stat lost"><div class="num" id="statLost">0</div><div class="lbl">Lost — open</div></div>
+    <div class="stat found"><div class="num" id="statFound">0</div><div class="lbl">Found — open</div></div>
+    <div class="stat resolved"><div class="num" id="statResolved">0</div><div class="lbl">Reunited</div></div>
+    <div class="stat total"><div class="num" id="statTotal">0</div><div class="lbl">Total notices</div></div>
+  </div>
+</div>
+
+<section class="panel" id="report">
+  <div class="section-head">
+    <div class="eyebrow">Step 01</div>
+    <h2>Post a notice</h2>
+    <p>Give enough detail for someone to recognize it as theirs — but you don't need to give away everything. Contact info stays visible only on the board.</p>
+  </div>
+
+  <div class="report-card">
+    <div class="type-toggle" role="tablist" aria-label="Report type">
+      <button type="button" id="toggleLost" class="active lost" role="tab" aria-selected="true">I lost something</button>
+      <button type="button" id="toggleFound" class="found" role="tab" aria-selected="false">I found something</button>
+    </div>
+
+    <form id="reportForm" novalidate>
+      <div class="field-grid">
+        <div class="field-wrap">
+          <label for="fTitle">Item name</label>
+          <input type="text" id="fTitle" placeholder="e.g. Blue Wildcraft backpack" required>
+        </div>
+        <div class="field-wrap">
+          <label for="fCategory">Category</label>
+          <select id="fCategory" required>
+            <option value="">Select a category</option>
+            <option>Electronics</option>
+            <option>ID Cards &amp; Documents</option>
+            <option>Books &amp; Stationery</option>
+            <option>Bags &amp; Accessories</option>
+            <option>Clothing</option>
+            <option>Keys</option>
+            <option>Water Bottles &amp; Flasks</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field-wrap">
+          <label for="fLocation" id="fLocationLabel">Where lost</label>
+          <input type="text" id="fLocation" placeholder="e.g. Library, 2nd floor" required>
+        </div>
+        <div class="field-wrap">
+          <label for="fDate" id="fDateLabel">Date lost</label>
+          <input type="date" id="fDate" required>
+        </div>
+        <div class="field-wrap full">
+          <label for="fDesc">Description</label>
+          <textarea id="fDesc" placeholder="Colour, brand, any distinguishing marks or contents..." required></textarea>
+        </div>
+        <div class="field-wrap">
+          <label for="fName">Your name</label>
+          <input type="text" id="fName" placeholder="e.g. Aditi Sharma" required>
+        </div>
+        <div class="field-wrap">
+          <label for="fContact">Contact (email or phone)</label>
+          <input type="text" id="fContact" placeholder="e.g. aditi.s@college.edu" required>
+        </div>
+      </div>
+
+      <div class="submit-row">
+        <button type="submit" class="btn" id="submitBtn">Pin this notice</button>
+        <span class="hint">Visible to every student on this board.</span>
+      </div>
+      <div class="form-msg" id="formMsg" role="status"></div>
+    </form>
+  </div>
+</section>
+
+<section class="panel" id="board">
+  <div class="section-head">
+    <div class="eyebrow">Step 02</div>
+    <h2>The board</h2>
+    <p>Every open notice, newest first. Search by item, filter by type or category, and mark things resolved once they've found their way home.</p>
+  </div>
+
+  <div class="board-controls">
+    <input type="text" id="searchBox" placeholder="Search by item, description, or location..." aria-label="Search notices">
+    <select id="categoryFilter" aria-label="Filter by category">
+      <option value="all">All categories</option>
+      <option>Electronics</option>
+      <option>ID Cards &amp; Documents</option>
+      <option>Books &amp; Stationery</option>
+      <option>Bags &amp; Accessories</option>
+      <option>Clothing</option>
+      <option>Keys</option>
+      <option>Water Bottles &amp; Flasks</option>
+      <option>Other</option>
+    </select>
+    <div class="pill-group" role="group" aria-label="Filter by status">
+      <button type="button" class="pill active" data-typefilter="all">All</button>
+      <button type="button" class="pill" data-typefilter="lost">Lost</button>
+      <button type="button" class="pill" data-typefilter="found">Found</button>
+      <button type="button" class="pill" data-typefilter="resolved">Resolved</button>
+    </div>
+  </div>
+
+  <div class="board-grid" id="boardGrid">
+    <div class="loading-note">Loading the board…</div>
+  </div>
+</section>
+
+<footer>
+  <p><span class="foot-brand">Lost &amp; Found Portal</span> — built by students, for students.</p>
+  <p>Notices are shared across everyone using this board. Please don't post anyone else's personal documents without care.</p>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = "lostfound_items_v1";
+  var items = [];
+  var reportType = "lost";
+  var typeFilter = "all";
+  var categoryFilter = "all";
+  var searchTerm = "";
+  var storageAvailable = true;
+
+  var boardGrid = document.getElementById("boardGrid");
+  var form = document.getElementById("reportForm");
+  var formMsg = document.getElementById("formMsg");
+  var toggleLost = document.getElementById("toggleLost");
+  var toggleFound = document.getElementById("toggleFound");
+  var fLocationLabel = document.getElementById("fLocationLabel");
+  var fDateLabel = document.getElementById("fDateLabel");
+  var fDate = document.getElementById("fDate");
+
+  var todayStr = new Date().toISOString().split("T")[0];
+  fDate.max = todayStr;
+  fDate.value = todayStr;
+
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, function(c){
+      return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c];
+    });
+  }
+
+  function uid(){
+    return Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+  }
+
+  function formatDate(d){
+    try{
+      var dt = new Date(d + "T00:00:00");
+      return dt.toLocaleDateString(undefined, { day:"numeric", month:"short", year:"numeric" });
+    }catch(e){ return d; }
+  }
+
+  async function loadItems(){
+    try{
+      var res = await window.storage.get(STORAGE_KEY, true);
+      if(res && res.value){
+        items = JSON.parse(res.value);
+      } else {
+        items = [];
+      }
+    }catch(e){
+      items = [];
+    }
+  }
+
+  async function saveItems(){
+    try{
+      await window.storage.set(STORAGE_KEY, JSON.stringify(items), true);
+    }catch(e){
+      storageAvailable = false;
+      showMsg("Saved for this session only — the shared board couldn't be reached.", "err");
+    }
+  }
+
+  function showMsg(text, kind){
+    formMsg.textContent = text;
+    formMsg.className = "form-msg show " + kind;
+    setTimeout(function(){ formMsg.classList.remove("show"); }, 4200);
+  }
+
+  function setReportType(t){
+    reportType = t;
+    toggleLost.classList.toggle("active", t === "lost");
+    toggleFound.classList.toggle("active", t === "found");
+    toggleLost.setAttribute("aria-selected", t === "lost");
+    toggleFound.setAttribute("aria-selected", t === "found");
+    fLocationLabel.textContent = t === "lost" ? "Where lost" : "Where found";
+    fDateLabel.textContent = t === "lost" ? "Date lost" : "Date found";
+  }
+
+  toggleLost.addEventListener("click", function(){ setReportType("lost"); });
+  toggleFound.addEventListener("click", function(){ setReportType("found"); });
+
+  document.querySelectorAll("[data-scrollto]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var t = btn.getAttribute("data-settype");
+      if(t) setReportType(t);
+      var target = document.getElementById(btn.getAttribute("data-scrollto"));
+      if(target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+
+  form.addEventListener("submit", async function(e){
+    e.preventDefault();
+    var title = document.getElementById("fTitle").value.trim();
+    var category = document.getElementById("fCategory").value;
+    var location = document.getElementById("fLocation").value.trim();
+    var date = document.getElementById("fDate").value;
+    var desc = document.getElementById("fDesc").value.trim();
+    var name = document.getElementById("fName").value.trim();
+    var contact = document.getElementById("fContact").value.trim();
+
+    if(!title || !category || !location || !date || !desc || !name || !contact){
+      showMsg("Please fill in every field before pinning the notice.", "err");
+      return;
+    }
+
+    var item = {
+      id: uid(),
+      type: reportType,
+      title: title,
+      category: category,
+      location: location,
+      date: date,
+      desc: desc,
+      name: name,
+      contact: contact,
+      status: "open",
+      createdAt: Date.now()
+    };
+
+    items.unshift(item);
+    render();
+    form.reset();
+    fDate.value = todayStr;
+    setReportType(reportType);
+    showMsg(reportType === "lost" ? "Notice pinned. We hope it turns up soon!" : "Notice pinned. Thanks for handing it in!", "ok");
+    document.getElementById("board").scrollIntoView({ behavior:"smooth", block:"start" });
+    await saveItems();
+  });
+
+  document.getElementById("searchBox").addEventListener("input", function(e){
+    searchTerm = e.target.value.trim().toLowerCase();
+    render();
+  });
+
+  document.getElementById("categoryFilter").addEventListener("change", function(e){
+    categoryFilter = e.target.value;
+    render();
+  });
+
+  document.querySelectorAll("[data-typefilter]").forEach(function(pill){
+    pill.addEventListener("click", function(){
+      document.querySelectorAll("[data-typefilter]").forEach(function(p){ p.classList.remove("active"); });
+      pill.classList.add("active");
+      typeFilter = pill.getAttribute("data-typefilter");
+      render();
+    });
+  });
+
+  async function resolveItem(id){
+    var it = items.find(function(i){ return i.id === id; });
+    if(it){ it.status = it.status === "resolved" ? "open" : "resolved"; }
+    render();
+    await saveItems();
+  }
+
+  async function removeItem(id){
+    items = items.filter(function(i){ return i.id !== id; });
+    render();
+    await saveItems();
+  }
+
+  window.__lfActions = { resolveItem: resolveItem, removeItem: removeItem };
+
+  function matchesFilters(item){
+    if(typeFilter === "lost" && item.type !== "lost") return false;
+    if(typeFilter === "found" && item.type !== "found") return false;
+    if(typeFilter === "resolved" && item.status !== "resolved") return false;
+    if(typeFilter !== "resolved" && item.status === "resolved") return false;
+    if(categoryFilter !== "all" && item.category !== categoryFilter) return false;
+    if(searchTerm){
+      var hay = (item.title + " " + item.desc + " " + item.location + " " + item.category).toLowerCase();
+      if(hay.indexOf(searchTerm) === -1) return false;
+    }
+    return true;
+  }
+
+  function cardHtml(item){
+    var typeLabel = item.type === "lost" ? "Lost" : "Found";
+    var whenLabel = item.type === "lost" ? "Lost on" : "Found on";
+    var resolvedClass = item.status === "resolved" ? " resolved" : "";
+    return (
+      '<article class="item-card' + resolvedClass + '">' +
+        '<div class="tape" aria-hidden="true"></div>' +
+        '<div class="pin" aria-hidden="true"></div>' +
+        '<span class="stamp ' + item.type + '">' + typeLabel + '</span>' +
+        (item.status === "resolved" ? '<span class="resolved-tag"> · Resolved</span>' : '') +
+        '<h3>' + escapeHtml(item.title) + '</h3>' +
+        '<div class="item-meta">' + escapeHtml(item.category) + ' · ' + escapeHtml(item.location) + '</div>' +
+        '<p class="item-desc">' + escapeHtml(item.desc) + '</p>' +
+        '<div class="item-detail">' + whenLabel + ' <b>' + formatDate(item.date) + '</b></div>' +
+        '<div class="item-detail">Posted by <b>' + escapeHtml(item.name) + '</b></div>' +
+        '<div class="item-detail">Contact <b>' + escapeHtml(item.contact) + '</b></div>' +
+        '<div class="item-actions">' +
+          '<button class="mini-btn resolve" data-action="resolve" data-id="' + item.id + '">' +
+            (item.status === "resolved" ? "Reopen" : "Mark resolved") +
+          '</button>' +
+          '<button class="mini-btn remove" data-action="remove" data-id="' + item.id + '">Remove</button>' +
+        '</div>' +
+      '</article>'
+    );
+  }
+
+  function render(){
+    var lostOpen = items.filter(function(i){ return i.type === "lost" && i.status === "open"; }).length;
+    var foundOpen = items.filter(function(i){ return i.type === "found" && i.status === "open"; }).length;
+    var resolved = items.filter(function(i){ return i.status === "resolved"; }).length;
+    document.getElementById("statLost").textContent = lostOpen;
+    document.getElementById("statFound").textContent = foundOpen;
+    document.getElementById("statResolved").textContent = resolved;
+    document.getElementById("statTotal").textContent = items.length;
+
+    var visible = items.filter(matchesFilters);
+
+    if(visible.length === 0){
+      boardGrid.innerHTML = '<div class="empty-state"><h3>No notices here</h3><p>' +
+        (items.length === 0
+          ? "The board is empty right now — be the first to pin a lost or found item above."
+          : "Nothing matches your search or filters. Try widening them.") +
+        '</p></div>';
+      return;
+    }
+
+    boardGrid.innerHTML = visible.map(cardHtml).join("");
+
+    boardGrid.querySelectorAll("[data-action]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var id = btn.getAttribute("data-id");
+        var action = btn.getAttribute("data-action");
+        if(action === "resolve") resolveItem(id);
+        if(action === "remove") removeItem(id);
+      });
+    });
+  }
+
+  (async function init(){
+    await loadItems();
+    render();
+  })();
+
+})();
+</script>
+
+</body>
+</html>
